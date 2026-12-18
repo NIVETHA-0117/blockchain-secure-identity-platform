@@ -1,0 +1,10 @@
+
+Flask
+pymongo
+python-dotenv
+cryptography
+pycryptodome
+web3
+scikit-learn
+numpy
+pandas
