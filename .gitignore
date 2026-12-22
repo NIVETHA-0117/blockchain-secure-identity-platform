@@ -1,13 +1,19 @@
-<<<<<<< HEAD
+
+# Environment variables and secrets
 .env
+.env.*
+
+# Python virtual environments
 venv/
+.venv/
+
+# Python cache
 __pycache__/
 *.pyc
-=======
-venv/
-__pycache__/
-*.pyc
-.env
+
+# Instance and uploaded files
 instance/
 uploads/
->>>>>>> origin/main
+
+# Other generated files
+*.log
