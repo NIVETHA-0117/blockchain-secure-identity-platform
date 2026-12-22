@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 import os
 import uuid
 import hashlib
@@ -1403,4 +1406,8 @@ def not_found(error):
 # ---------------- RUN APPLICATION ----------------
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     app.run(debug=True)
+=======
+    app.run(debug=True)
+>>>>>>> origin/main

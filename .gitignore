@@ -1,4 +1,13 @@
+<<<<<<< HEAD
 .env
 venv/
 __pycache__/
 *.pyc
+=======
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+uploads/
+>>>>>>> origin/main
