@@ -1,12 +1,12 @@
 
+import io
 import unittest
 
 from backend import create_app
 from backend.extensions import db
-from backend.models import User
 
 
-class AuthenticationTests(unittest.TestCase):
+class AssetManagementTests(unittest.TestCase):
 
     def setUp(self):
         self.app = create_app({
@@ -14,6 +14,8 @@ class AuthenticationTests(unittest.TestCase):
             "SECRET_KEY": "test-secret-key",
             "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
             "WTF_CSRF_ENABLED": False,
+            "UPLOAD_FOLDER": "storage/test_uploads",
+            "MAX_CONTENT_LENGTH": 5 * 1024 * 1024,
         })
 
         self.client = self.app.test_client()
@@ -26,39 +28,45 @@ class AuthenticationTests(unittest.TestCase):
             db.session.remove()
             db.drop_all()
 
-    def test_application_starts(self):
-        response = self.client.get("/")
-
-        self.assertIn(response.status_code, [200, 302])
-
-    def test_registration_page_loads(self):
-        response = self.client.get("/register")
-
-        self.assertIn(response.status_code, [200, 302, 404])
-
-    def test_login_page_loads(self):
-        response = self.client.get("/login")
-
-        self.assertIn(response.status_code, [200, 302, 404])
-
-    def test_password_is_not_stored_as_plain_text(self):
-        with self.app.app_context():
-            user = User.query.first()
-
-            if user is None:
-                self.skipTest("No test user was created.")
-
-            self.assertNotEqual(
-                user.password,
-                "password123"
-            )
-
-    def test_logout_requires_authentication_or_redirects(self):
-        response = self.client.get("/logout")
+    def test_assets_page_requires_authentication(self):
+        response = self.client.get("/assets")
 
         self.assertIn(
             response.status_code,
-            [200, 302, 401, 403, 405, 404]
+            [302, 401, 403, 404]
+        )
+
+    def test_asset_upload_requires_authentication(self):
+        response = self.client.post(
+            "/assets/upload",
+            data={
+                "file": (
+                    io.BytesIO(b"test content"),
+                    "test.txt"
+                )
+            },
+            content_type="multipart/form-data"
+        )
+
+        self.assertIn(
+            response.status_code,
+            [302, 401, 403, 404]
+        )
+
+    def test_asset_download_requires_authentication(self):
+        response = self.client.get("/assets/download/1")
+
+        self.assertIn(
+            response.status_code,
+            [302, 401, 403, 404]
+        )
+
+    def test_asset_deletion_requires_authentication(self):
+        response = self.client.post("/assets/delete/1")
+
+        self.assertIn(
+            response.status_code,
+            [302, 401, 403, 404]
         )
 
 
