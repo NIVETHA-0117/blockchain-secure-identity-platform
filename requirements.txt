@@ -1,0 +1,9 @@
+
+Flask
+Flask-Login
+Flask-WTF
+Flask-SQLAlchemy
+python-dotenv
+Werkzeug
+web3
+py-solc-x
