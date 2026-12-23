@@ -1,0 +1,285 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Dashboard | SecureVault{% endblock %}
+
+{% block page_heading %}User Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <div>
+        <span class="hero-badge">SECUREVAULT WORKSPACE</span>
+
+        <h1>
+            Welcome back, {{ user.username }}!
+        </h1>
+
+        <p>
+            Manage your digital assets and monitor your security activities.
+        </p>
+    </div>
+
+    <a href="{{ url_for('assets.assets') }}"
+       class="btn btn-primary">
+        Manage Assets
+    </a>
+
+</section>
+
+
+<!-- STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">▤</div>
+
+        <div>
+            <span>Total Assets</span>
+
+            <h2>
+                {{ asset_statistics.get('total_assets', 0) }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">⇄</div>
+
+        <div>
+            <span>Shared Assets</span>
+
+            <h2>
+                {{ asset_statistics.get('shared_assets', 0) }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">♧</div>
+
+        <div>
+            <span>Pending Requests</span>
+
+            <h2>{{ pending_requests }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">◈</div>
+
+        <div>
+            <span>Total Activities</span>
+
+            <h2>
+                {{ activity_statistics.get('total_activities', 0) }}
+            </h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- QUICK ACTIONS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Quick Actions</h2>
+
+        <p>Access your frequently used features.</p>
+    </div>
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('assets.assets') }}"
+           class="quick-action-card">
+
+            <span>＋</span>
+
+            <h3>Upload Assets</h3>
+
+            <p>Manage your digital files.</p>
+
+        </a>
+
+        <a href="{{ url_for('sharing.shared_assets') }}"
+           class="quick-action-card">
+
+            <span>⇄</span>
+
+            <h3>Shared Assets</h3>
+
+            <p>Manage your sharing links.</p>
+
+        </a>
+
+        <a href="{{ url_for('access.view_requests') }}"
+           class="quick-action-card">
+
+            <span>♧</span>
+
+            <h3>Access Requests</h3>
+
+            <p>Review asset access requests.</p>
+
+        </a>
+
+        <a href="{{ url_for('blockchain.transactions') }}"
+           class="quick-action-card">
+
+            <span>⬡</span>
+
+            <h3>Blockchain</h3>
+
+            <p>View transaction records.</p>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT ASSETS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading section-heading-row">
+
+        <div>
+            <h2>Recent Digital Assets</h2>
+
+            <p>Your latest uploaded files.</p>
+        </div>
+
+        <a href="{{ url_for('assets.assets') }}"
+           class="text-link">
+            View All
+        </a>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Asset ID</th>
+                    <th>Filename</th>
+                    <th>File Size</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for asset in assets %}
+
+                <tr>
+
+                    <td>#{{ asset.id }}</td>
+
+                    <td>
+                        {{ asset.original_filename }}
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format(asset.file_size / 1024) }} KB
+                    </td>
+
+                    <td>
+                        <span class="status-badge status-success">
+                            {{ asset.status }}
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No digital assets uploaded yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT ACTIVITY -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Recent Activity</h2>
+
+        <p>Your latest account operations.</p>
+    </div>
+
+    <div class="activity-list">
+
+        {% for log in recent_logs %}
+
+        <div class="activity-item">
+
+            <div class="activity-indicator"></div>
+
+            <div class="activity-details">
+
+                <h4>{{ log.action }}</h4>
+
+                <p>{{ log.description }}</p>
+
+                <small>
+                    {{ log.created_at }}
+                </small>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            No recent activities available.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- SECURITY INFORMATION -->
+
+<section class="security-banner">
+
+    <div>
+        <h3>SecureVault Protection</h3>
+
+        <p>
+            Your account operations are monitored through SecureVault's
+            security and audit management modules.
+        </p>
+    </div>
+
+    <span class="status-badge status-success">
+        Monitoring Enabled
+    </span>
+
+</section>
+
+{% endblock %}
