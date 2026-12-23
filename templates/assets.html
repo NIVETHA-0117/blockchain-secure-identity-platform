@@ -1,0 +1,212 @@
+
+{% extends "base.html" %}
+
+{% block title %}Digital Assets | SecureVault{% endblock %}
+
+{% block page_heading %}Digital Asset Management{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+    <div>
+        <span class="hero-badge">NOVA-INTEGRITY MODULE</span>
+        <h1>Digital Assets</h1>
+        <p>Upload, organize, monitor and manage your protected digital files.</p>
+    </div>
+</section>
+
+<!-- UPLOAD SECTION -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Upload New Asset</h2>
+        <p>Select a file to securely store in SecureVault.</p>
+    </div>
+
+    <div class="auth-card asset-upload-card">
+
+        <form method="POST"
+              action="{{ url_for('assets.upload_asset') }}"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="asset_file">Choose Digital Asset</label>
+
+                <input
+                    type="file"
+                    id="asset_file"
+                    name="file"
+                    required
+                >
+
+                <small>
+                    Upload only permitted file types.
+                    The server enforces file type and size restrictions.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Upload Asset
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- ASSET STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">▤</div>
+        <div>
+            <span>Displayed Assets</span>
+            <h2>{{ assets|length }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">◈</div>
+        <div>
+            <span>Active Assets</span>
+            <h2>
+                {{ assets|selectattr('status', 'equalto', 'active')|list|length }}
+            </h2>
+        </div>
+    </div>
+
+</section>
+
+<!-- ASSET TABLE -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading section-heading-row">
+
+        <div>
+            <h2>Your Digital Assets</h2>
+            <p>Manage your uploaded files and their security status.</p>
+        </div>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Asset ID</th>
+                    <th>Filename</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for asset in assets %}
+
+                <tr>
+
+                    <td>#{{ asset.id }}</td>
+
+                    <td>
+                        {{ asset.original_filename }}
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format(asset.file_size / 1024) }} KB
+                    </td>
+
+                    <td>
+                        <span class="status-badge status-success">
+                            {{ asset.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ asset.created_at }}
+                    </td>
+
+                    <td>
+
+                        <div class="table-actions">
+
+                            <a href="{{ url_for('assets.download_asset', asset_id=asset.id) }}"
+                               class="text-link">
+                                Download
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('assets.delete_asset', asset_id=asset.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this asset?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="text-link danger-link">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <div>
+                            <h3>No Digital Assets Found</h3>
+                            <p>Upload your first digital asset to get started.</p>
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- INTEGRITY INFORMATION -->
+
+<section class="security-banner">
+
+    <div>
+        <h3>NOVA-INTEGRITY</h3>
+
+        <p>
+            Digital asset integrity monitoring helps identify changes
+            to stored files. Integrity results will be displayed when
+            the monitoring module is integrated.
+        </p>
+    </div>
+
+    <span class="status-badge">
+        Integrity Module
+    </span>
+
+</section>
+
+{% endblock %}
