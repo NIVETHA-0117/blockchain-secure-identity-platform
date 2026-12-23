@@ -1,0 +1,285 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | SecureVault{% endblock %}
+
+{% block page_heading %}System Analytics{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <div>
+        <span class="hero-badge">SECUREVAULT ANALYTICS</span>
+
+        <h1>System Analytics</h1>
+
+        <p>
+            Analyze digital asset usage, user activity, and system security
+            through centralized analytics.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- SYSTEM STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">♙</div>
+
+        <div>
+            <span>Total Users</span>
+            <h2>{{ analytics.get('total_users', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">▤</div>
+
+        <div>
+            <span>Total Assets</span>
+            <h2>{{ analytics.get('total_assets', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">⇄</div>
+
+        <div>
+            <span>Shared Assets</span>
+            <h2>{{ analytics.get('shared_assets', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">☷</div>
+
+        <div>
+            <span>Total Audit Logs</span>
+            <h2>{{ analytics.get('total_audit_logs', 0) }}</h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- CHARTS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Analytics Overview</h2>
+
+        <p>
+            Visual representation of available system analytics.
+        </p>
+    </div>
+
+    <div class="quick-actions">
+
+        <div class="quick-action-card">
+            <h3>Asset Statistics</h3>
+
+            <canvas id="assetChart"></canvas>
+        </div>
+
+        <div class="quick-action-card">
+            <h3>User Activity</h3>
+
+            <canvas id="activityChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SECURITY INFORMATION -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Security Analytics</h2>
+
+        <p>
+            Summary of recorded security activity.
+        </p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div>
+                <span>Total Security Events</span>
+
+                <h2>
+                    {{ analytics.get('total_security_events', 0) }}
+                </h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div>
+                <span>Blockchain Transactions</span>
+
+                <h2>
+                    {{ analytics.get('total_blockchain_transactions', 0) }}
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ANALYTICS CHART SCRIPTS -->
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const assetCanvas = document.getElementById("assetChart");
+
+    const activityCanvas = document.getElementById("activityChart");
+
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
+    if (assetCanvas) {
+
+        new Chart(assetCanvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Total Assets",
+                    "Shared Assets"
+                ],
+
+                datasets: [{
+                    data: [
+                        {{ analytics.get('total_assets', 0) | int }},
+                        {{ analytics.get('shared_assets', 0) | int }}
+                    ],
+
+                    backgroundColor: [
+                        "#3988ff",
+                        "#24c7a5"
+                    ],
+
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            color: "#dce5f4"
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    if (activityCanvas) {
+
+        new Chart(activityCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: [
+                    "Users",
+                    "Assets",
+                    "Audit Logs",
+                    "Security Events",
+                    "Blockchain Transactions"
+                ],
+
+                datasets: [{
+
+                    label: "Recorded Statistics",
+
+                    data: [
+                        {{ analytics.get('total_users', 0) | int }},
+                        {{ analytics.get('total_assets', 0) | int }},
+                        {{ analytics.get('total_audit_logs', 0) | int }},
+                        {{ analytics.get('total_security_events', 0) | int }},
+                        {{ analytics.get('total_blockchain_transactions', 0) | int }}
+                    ],
+
+                    backgroundColor: "#3988ff",
+
+                    borderRadius: 6
+
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            color: "#dce5f4",
+                            precision: 0
+                        },
+
+                        grid: {
+                            color: "rgba(255,255,255,0.08)"
+                        }
+                    },
+
+                    x: {
+                        ticks: {
+                            color: "#dce5f4"
+                        },
+
+                        grid: {
+                            display: false
+                        }
+                    }
+
+                },
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#dce5f4"
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}
