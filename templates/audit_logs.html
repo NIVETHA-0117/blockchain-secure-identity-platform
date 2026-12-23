@@ -1,0 +1,170 @@
+
+{% extends "base.html" %}
+
+{% block title %}Audit Logs | SecureVault{% endblock %}
+
+{% block page_heading %}Audit Logs{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <div>
+        <span class="hero-badge">SECUREVAULT AUDIT MANAGEMENT</span>
+
+        <h1>System Audit Logs</h1>
+
+        <p>
+            Review user activities, account operations, digital asset
+            operations and recorded security-related events.
+        </p>
+    </div>
+
+    <span class="status-badge status-success">
+        Audit Records
+    </span>
+
+</section>
+
+
+<!-- AUDIT STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">☷</div>
+
+        <div>
+            <span>Displayed Audit Records</span>
+            <h2>{{ logs|length }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">◈</div>
+
+        <div>
+            <span>Audit Monitoring</span>
+            <h2>Active</h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- AUDIT INFORMATION -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+
+        <h2>Audit History</h2>
+
+        <p>
+            The following records contain the latest available
+            system activity information.
+        </p>
+
+    </div>
+
+
+    <!-- AUDIT TABLE -->
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+
+                <tr>
+                    <th>Log ID</th>
+                    <th>User ID</th>
+                    <th>Action</th>
+                    <th>Description</th>
+                    <th>Timestamp</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for log in logs %}
+
+                <tr>
+
+                    <td>
+                        #{{ log.id }}
+                    </td>
+
+                    <td>
+                        {{ log.user_id if log.user_id else 'System' }}
+                    </td>
+
+                    <td>
+                        <span class="status-badge">
+                            {{ log.action }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ log.description }}
+                    </td>
+
+                    <td>
+                        {{ log.created_at }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="5" class="empty-state">
+
+                        <h3>No Audit Records Found</h3>
+
+                        <p>
+                            System activity records will appear here
+                            when operations are performed.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- AUDIT SECURITY INFORMATION -->
+
+<section class="security-banner">
+
+    <div>
+
+        <h3>Audit Integrity and Accountability</h3>
+
+        <p>
+            Audit records help administrators investigate system
+            operations and understand user activity. Access to
+            audit records should be restricted to authorized
+            administrators.
+        </p>
+
+    </div>
+
+    <span class="status-badge status-success">
+        Access Restricted
+    </span>
+
+</section>
+
+{% endblock %}
