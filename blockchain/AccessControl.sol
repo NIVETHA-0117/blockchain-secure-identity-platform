@@ -1,182 +1,382 @@
 
-from flask import (
-    Blueprint,
-    request,
-    jsonify,
-    flash,
-    redirect,
-    url_for
-)
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
 
-from flask_login import current_user, login_required
+contract AccessControl {
 
-from ..models import Asset, BlockchainTransaction
-from ..extensions import db
-from ..audit_logger import AuditLogger
+    address public contractOwner;
 
+    uint256 public totalAssets;
 
-blockchain_bp = Blueprint(
-    "blockchain",
-    __name__,
-    url_prefix="/blockchain"
-)
+    struct Asset {
+        uint256 assetId;
+        address owner;
+        string assetReference;
+        bool exists;
+    }
 
+    struct Permission {
+        bool canView;
+        bool canDownload;
+        bool canEdit;
+        bool active;
+        uint256 grantedAt;
+    }
 
-# VIEW BLOCKCHAIN TRANSACTIONS
-@blockchain_bp.route("/transactions")
-@login_required
-def transactions():
+    struct AssetActivity {
+        uint256 assetId;
+        address performedBy;
+        string activity;
+        uint256 timestamp;
+    }
 
-    records = BlockchainTransaction.query.order_by(
-        BlockchainTransaction.created_at.desc()
-    ).limit(100).all()
+    mapping(uint256 => Asset) public assets;
 
-    return jsonify({
-        "success": True,
-        "transactions": [
-            {
-                "id": record.id,
-                "asset_id": record.asset_id,
-                "transaction_hash": record.transaction_hash,
-                "transaction_status": record.transaction_status,
-                "network": record.network,
-                "created_at": record.created_at.isoformat()
-            }
-            for record in records
-        ]
-    })
+    mapping(
+        uint256 => mapping(address => Permission)
+    ) public permissions;
 
+    mapping(
+        uint256 => AssetActivity[]
+    ) private assetActivities;
 
-# RECORD ASSET ACTIVITY
-@blockchain_bp.route(
-    "/record-activity/<int:asset_id>",
-    methods=["POST"]
-)
-@login_required
-def record_asset_activity(asset_id):
+    event AssetRegistered(
+        uint256 indexed assetId,
+        address indexed owner,
+        string assetReference
+    );
 
-    asset = Asset.query.filter_by(
-        id=asset_id,
-        status="active"
-    ).first()
+    event PermissionGranted(
+        uint256 indexed assetId,
+        address indexed user,
+        bool canView,
+        bool canDownload,
+        bool canEdit
+    );
 
-    if not asset:
-        return jsonify({
-            "success": False,
-            "message": "Asset not found."
-        }), 404
+    event PermissionRevoked(
+        uint256 indexed assetId,
+        address indexed user
+    );
 
-    if (
-        asset.owner_id != current_user.id
-        and current_user.role != "admin"
-    ):
-        return jsonify({
-            "success": False,
-            "message": "Permission denied."
-        }), 403
+    event AssetActivityRecorded(
+        uint256 indexed assetId,
+        address indexed performedBy,
+        string activity,
+        uint256 timestamp
+    );
 
-    activity = request.form.get(
-        "activity",
-        "ASSET_ACTIVITY"
-    ).strip()
+    modifier onlyAssetOwner(uint256 assetId) {
 
-    if not activity or len(activity) > 100:
-        return jsonify({
-            "success": False,
-            "message": "Invalid activity description."
-        }), 400
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
 
-    # This endpoint records a request for blockchain processing.
-    # It does not claim that a real blockchain transaction occurred.
+        require(
+            assets[assetId].owner == msg.sender,
+            "Only asset owner can perform this action"
+        );
 
-    AuditLogger.log_activity(
-        action="BLOCKCHAIN_ACTIVITY_REQUESTED",
-        description=(
-            f"Blockchain activity requested: {activity}"
-        ),
-        resource_type="asset",
-        resource_id=asset_id
+        _;
+    }
+
+    constructor() {
+
+        contractOwner = msg.sender;
+    }
+
+    // Register a digital asset
+    function registerAsset(
+        uint256 assetId,
+        string memory assetReference
+    ) external {
+
+        require(
+            assetId > 0,
+            "Invalid asset ID"
+        );
+
+        require(
+            !assets[assetId].exists,
+            "Asset already registered"
+        );
+
+        require(
+            bytes(assetReference).length > 0 &&
+            bytes(assetReference).length <= 200,
+            "Invalid asset reference"
+        );
+
+        assets[assetId] = Asset({
+            assetId: assetId,
+            owner: msg.sender,
+            assetReference: assetReference,
+            exists: true
+        });
+
+        totalAssets++;
+
+        emit AssetRegistered(
+            assetId,
+            msg.sender,
+            assetReference
+        );
+    }
+
+    // Grant asset permissions
+    function grantPermission(
+        uint256 assetId,
+        address user,
+        bool canView,
+        bool canDownload,
+        bool canEdit
     )
+        external
+        onlyAssetOwner(assetId)
+    {
 
-    return jsonify({
-        "success": True,
-        "message": "Activity recorded in the application audit log.",
-        "blockchain_submitted": False,
-        "transaction_type": "Not yet submitted",
-        "asset_id": asset_id,
-        "activity": activity
-    }), 202
+        require(
+            user != address(0),
+            "Invalid user address"
+        );
 
+        require(
+            user != msg.sender,
+            "Owner already has full access"
+        );
 
-# VERIFY A TRANSACTION RECORD
-@blockchain_bp.route(
-    "/verify/<int:transaction_id>",
-    methods=["GET"]
-)
-@login_required
-def verify_transaction(transaction_id):
+        require(
+            canView || canDownload || canEdit,
+            "At least one permission is required"
+        );
 
-    transaction = db.session.get(
-        BlockchainTransaction,
-        transaction_id
+        permissions[assetId][user] = Permission({
+            canView: canView,
+            canDownload: canDownload,
+            canEdit: canEdit,
+            active: true,
+            grantedAt: block.timestamp
+        });
+
+        emit PermissionGranted(
+            assetId,
+            user,
+            canView,
+            canDownload,
+            canEdit
+        );
+    }
+
+    // Revoke permissions
+    function revokePermission(
+        uint256 assetId,
+        address user
     )
+        external
+        onlyAssetOwner(assetId)
+    {
 
-    if not transaction:
-        return jsonify({
-            "success": False,
-            "message": "Transaction record not found."
-        }), 404
+        require(
+            permissions[assetId][user].active,
+            "Permission is not active"
+        );
 
-    asset = db.session.get(
-        Asset,
-        transaction.asset_id
-    )
+        permissions[assetId][user].active = false;
 
-    if (
-        not asset
-        or (
-            asset.owner_id != current_user.id
-            and current_user.role != "admin"
-        )
-    ):
-        return jsonify({
-            "success": False,
-            "message": "You cannot access this transaction."
-        }), 403
+        emit PermissionRevoked(
+            assetId,
+            user
+        );
+    }
 
-    is_simulated = (
-        transaction.network == "local-simulation"
-    )
+    // Verify viewing permission
+    function canViewAsset(
+        uint256 assetId,
+        address user
+    ) external view returns (bool) {
 
-    return jsonify({
-        "success": True,
-        "transaction_id": transaction.id,
-        "transaction_hash": transaction.transaction_hash,
-        "status": transaction.transaction_status,
-        "network": transaction.network,
-        "is_simulated": is_simulated,
-        "verification_type": (
-            "Database record inspection"
-            if is_simulated
-            else "Requires blockchain service verification"
-        ),
-        "real_on_chain_verified": False
-    })
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
 
+        if (assets[assetId].owner == user) {
+            return true;
+        }
 
-# BLOCKCHAIN MODULE INFORMATION
-@blockchain_bp.route("/status")
-@login_required
-def blockchain_status():
+        Permission memory permission =
+            permissions[assetId][user];
 
-    return jsonify({
-        "module": "SecureVault Blockchain Access Control",
-        "status": "Application interface active",
-        "blockchain_service_connected": False,
-        "real_transactions_enabled": False,
-        "simulation_supported": True,
-        "message": (
-            "Real blockchain connectivity will be configured "
-            "through the blockchain service."
-        )
-    })
+        return permission.active && permission.canView;
+    }
+
+    // Verify download permission
+    function canDownloadAsset(
+        uint256 assetId,
+        address user
+    ) external view returns (bool) {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        if (assets[assetId].owner == user) {
+            return true;
+        }
+
+        Permission memory permission =
+            permissions[assetId][user];
+
+        return permission.active && permission.canDownload;
+    }
+
+    // Verify editing permission
+    function canEditAsset(
+        uint256 assetId,
+        address user
+    ) external view returns (bool) {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        if (assets[assetId].owner == user) {
+            return true;
+        }
+
+        Permission memory permission =
+            permissions[assetId][user];
+
+        return permission.active && permission.canEdit;
+    }
+
+    // Record asset activity
+    function recordActivity(
+        uint256 assetId,
+        string memory activity
+    ) external {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        require(
+            assets[assetId].owner == msg.sender ||
+            permissions[assetId][msg.sender].active,
+            "Access denied"
+        );
+
+        require(
+            bytes(activity).length > 0 &&
+            bytes(activity).length <= 200,
+            "Invalid activity description"
+        );
+
+        assetActivities[assetId].push(
+            AssetActivity({
+                assetId: assetId,
+                performedBy: msg.sender,
+                activity: activity,
+                timestamp: block.timestamp
+            })
+        );
+
+        emit AssetActivityRecorded(
+            assetId,
+            msg.sender,
+            activity,
+            block.timestamp
+        );
+    }
+
+    // Get activity count
+    function getActivityCount(
+        uint256 assetId
+    ) external view returns (uint256) {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        return assetActivities[assetId].length;
+    }
+
+    // Get a specific activity
+    function getActivity(
+        uint256 assetId,
+        uint256 index
+    ) external view returns (
+        uint256,
+        address,
+        string memory,
+        uint256
+    ) {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        require(
+            index < assetActivities[assetId].length,
+            "Invalid activity index"
+        );
+
+        AssetActivity memory activity =
+            assetActivities[assetId][index];
+
+        return (
+            activity.assetId,
+            activity.performedBy,
+            activity.activity,
+            activity.timestamp
+        );
+    }
+
+    // Get permission information
+    function getPermission(
+        uint256 assetId,
+        address user
+    ) external view returns (
+        bool,
+        bool,
+        bool,
+        bool,
+        uint256
+    ) {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        Permission memory permission =
+            permissions[assetId][user];
+
+        return (
+            permission.canView,
+            permission.canDownload,
+            permission.canEdit,
+            permission.active,
+            permission.grantedAt
+        );
+    }
+
+    // Get asset owner
+    function getAssetOwner(
+        uint256 assetId
+    ) external view returns (address) {
+
+        require(
+            assets[assetId].exists,
+            "Asset does not exist"
+        );
+
+        return assets[assetId].owner;
+    }
+}
