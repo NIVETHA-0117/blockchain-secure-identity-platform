@@ -1,0 +1,359 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | SecureVault{% endblock %}
+
+{% block page_heading %}Administrator Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <div>
+        <span class="hero-badge">ADMINISTRATOR CONTROL CENTER</span>
+
+        <h1>System Overview</h1>
+
+        <p>
+            Monitor users, digital assets, security activities and
+            blockchain integration from one central workspace.
+        </p>
+    </div>
+
+    <span class="status-badge status-success">
+        Administrator Access
+    </span>
+
+</section>
+
+
+<!-- SYSTEM STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">♙</div>
+        <div>
+            <span>Total Users</span>
+            <h2>{{ statistics.get('total_users', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">▤</div>
+        <div>
+            <span>Total Assets</span>
+            <h2>{{ statistics.get('total_assets', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">◈</div>
+        <div>
+            <span>Security Events</span>
+            <h2>{{ security_statistics.get('total_events', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">♧</div>
+        <div>
+            <span>Pending Requests</span>
+            <h2>{{ recent_requests|length }}</h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- ADMIN QUICK ACTIONS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Administration Tools</h2>
+        <p>Access important system management features.</p>
+    </div>
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('admin.manage_users') }}"
+           class="quick-action-card">
+            <span>♙</span>
+            <h3>User Management</h3>
+            <p>Manage registered accounts and roles.</p>
+        </a>
+
+        <a href="{{ url_for('admin.manage_assets') }}"
+           class="quick-action-card">
+            <span>▤</span>
+            <h3>Asset Management</h3>
+            <p>Review stored digital assets.</p>
+        </a>
+
+        <a href="{{ url_for('dashboard.security_monitoring') }}"
+           class="quick-action-card">
+            <span>◈</span>
+            <h3>Security Monitoring</h3>
+            <p>Inspect security events.</p>
+        </a>
+
+        <a href="{{ url_for('dashboard.analytics') }}"
+           class="quick-action-card">
+            <span>▥</span>
+            <h3>Analytics</h3>
+            <p>View system performance statistics.</p>
+        </a>
+
+        <a href="{{ url_for('dashboard.audit_logs') }}"
+           class="quick-action-card">
+            <span>☷</span>
+            <h3>Audit Logs</h3>
+            <p>Review recorded system activities.</p>
+        </a>
+
+        <a href="{{ url_for('blockchain.transactions') }}"
+           class="quick-action-card">
+            <span>⬡</span>
+            <h3>Blockchain Records</h3>
+            <p>Inspect transaction records.</p>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- SECURITY SUMMARY -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Security Overview</h2>
+        <p>Current security monitoring information.</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div>
+                <span>Critical Events</span>
+                <h2>
+                    {{ security_statistics.get('critical_events', 0) }}
+                </h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div>
+                <span>High Risk Events</span>
+                <h2>
+                    {{ security_statistics.get('high_events', 0) }}
+                </h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div>
+                <span>Medium Risk Events</span>
+                <h2>
+                    {{ security_statistics.get('medium_events', 0) }}
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT SECURITY EVENTS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading section-heading-row">
+
+        <div>
+            <h2>Recent Security Events</h2>
+            <p>Latest recorded security activities.</p>
+        </div>
+
+        <a href="{{ url_for('dashboard.security_monitoring') }}"
+           class="text-link">
+            View All
+        </a>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Event Type</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for event in recent_events %}
+
+                <tr>
+                    <td>#{{ event.id }}</td>
+
+                    <td>{{ event.event_type }}</td>
+
+                    <td>
+                        <span class="status-badge">
+                            {{ event.severity }}
+                        </span>
+                    </td>
+
+                    <td>{{ event.status }}</td>
+
+                    <td>{{ event.created_at }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No security events recorded.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- PENDING ACCESS REQUESTS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Pending Access Requests</h2>
+        <p>Requests awaiting asset-owner review.</p>
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Asset ID</th>
+                    <th>Requester</th>
+                    <th>Permission</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in recent_requests %}
+
+                <tr>
+
+                    <td>#{{ item.id }}</td>
+
+                    <td>#{{ item.asset_id }}</td>
+
+                    <td>{{ item.requester_id }}</td>
+
+                    <td>{{ item.permission_requested }}</td>
+
+                    <td>{{ item.request_status }}</td>
+
+                    <td>
+                        <a href="{{ url_for('access.view_requests') }}"
+                           class="text-link">
+                            View Requests
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No pending requests.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT AUDIT ACTIVITY -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading section-heading-row">
+
+        <div>
+            <h2>Recent Audit Activity</h2>
+            <p>Latest administrative and user operations.</p>
+        </div>
+
+        <a href="{{ url_for('dashboard.audit_logs') }}"
+           class="text-link">
+            View Audit Logs
+        </a>
+
+    </div>
+
+    <div class="activity-list">
+
+        {% for log in recent_logs %}
+
+        <div class="activity-item">
+
+            <div class="activity-indicator"></div>
+
+            <div class="activity-details">
+
+                <h4>{{ log.action }}</h4>
+
+                <p>{{ log.description }}</p>
+
+                <small>{{ log.created_at }}</small>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            No audit activity available.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
