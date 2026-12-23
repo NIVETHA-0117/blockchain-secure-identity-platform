@@ -1,0 +1,179 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shared Assets | SecureVault{% endblock %}
+
+{% block page_heading %}Shared Digital Assets{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <div>
+        <span class="hero-badge">SECURE ASSET SHARING</span>
+
+        <h1>Shared Assets</h1>
+
+        <p>
+            View and manage digital assets that have been shared with you.
+        </p>
+    </div>
+
+</section>
+
+<!-- SHARING STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">⇄</div>
+
+        <div>
+            <span>Shared Assets</span>
+            <h2>{{ shared_assets|length }}</h2>
+        </div>
+    </div>
+
+</section>
+
+<!-- SHARED ASSETS TABLE -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Assets Shared With You</h2>
+
+        <p>
+            Files available according to their assigned permissions.
+        </p>
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Asset ID</th>
+                    <th>Filename</th>
+                    <th>Owner</th>
+                    <th>Permission</th>
+                    <th>Shared Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in shared_assets %}
+
+                <tr>
+
+                    <td>
+                        #{{ item.asset.id }}
+                    </td>
+
+                    <td>
+                        {{ item.asset.original_filename }}
+                    </td>
+
+                    <td>
+                        {{ item.owner.username }}
+                    </td>
+
+                    <td>
+
+                        {% if item.can_download %}
+                            <span class="status-badge status-success">
+                                Download
+                            </span>
+                        {% elif item.can_view %}
+                            <span class="status-badge">
+                                View Only
+                            </span>
+                        {% else %}
+                            <span class="status-badge">
+                                Restricted
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ item.shared_at }}
+                    </td>
+
+                    <td>
+
+                        {% if item.can_download %}
+
+                            <a href="{{ url_for('assets.download_asset', asset_id=item.asset.id) }}"
+                               class="text-link">
+                                Download
+                            </a>
+
+                        {% elif item.can_view %}
+
+                            <span class="status-badge">
+                                View Permission
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-badge">
+                                No Access
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty-state">
+
+                        <h3>No Shared Assets</h3>
+
+                        <p>
+                            No users have shared digital assets with you yet.
+                        </p>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- SECURITY INFORMATION -->
+
+<section class="security-banner">
+
+    <div>
+
+        <h3>Permission-Based Sharing</h3>
+
+        <p>
+            Shared asset access must be verified by the backend.
+            Revoked, expired, or unauthorized permissions must not
+            allow users to download protected files.
+        </p>
+
+    </div>
+
+    <span class="status-badge status-success">
+        Access Controlled
+    </span>
+
+</section>
+
+{% endblock %}
