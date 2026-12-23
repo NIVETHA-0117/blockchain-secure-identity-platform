@@ -1,12 +1,24 @@
 
+from pathlib import Path
+
 from flask import Flask, jsonify
 
 from .config import Config
 from .extensions import db, login_manager, csrf
 
 
+# Main project directory
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
 def create_app():
-    app = Flask(__name__)
+
+    # Create Flask application with correct directories
+    app = Flask(
+        __name__,
+        template_folder=str(BASE_DIR / "templates"),
+        static_folder=str(BASE_DIR / "static")
+    )
 
     # Load application configuration
     app.config.from_object(Config)
@@ -30,6 +42,7 @@ def create_app():
     register_routes(app)
 
     # Error handlers
+
     @app.errorhandler(400)
     def bad_request(error):
         return jsonify({
