@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | SecureVault{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <span class="hero-badge">Blockchain-Based Digital Asset Security</span>
+
+        <h1>
+            Secure Your Digital Assets
+            <span>With Intelligence and Trust</span>
+        </h1>
+
+        <p>
+            SecureVault is an intelligent digital asset security system
+            designed to manage, protect, share, and monitor digital files
+            using blockchain-based access control and advanced security
+            mechanisms.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+                Get Started
+            </a>
+
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">
+                Sign In
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="section-heading">
+        <h2>Core Security Features</h2>
+        <p>Explore the major capabilities of SecureVault.</p>
+    </div>
+
+    <div class="features-grid">
+        <article class="feature-card">
+            <h3>Blockchain Access Control</h3>
+            <p>
+                Manage digital asset permissions through blockchain-based
+                access control mechanisms.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>NOVA-CRYPT</h3>
+            <p>
+                An experimental encryption module designed as part of the
+                SecureVault research project.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>NOVA-INTEGRITY</h3>
+            <p>
+                Monitor digital asset integrity and identify unexpected
+                changes to stored files.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>Key Governance</h3>
+            <p>
+                Organize key-related permissions and security policies
+                through controlled governance.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>AEGIS-X Monitoring</h3>
+            <p>
+                Monitor security events and identify potentially suspicious
+                activities within the system.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>Audit and Analytics</h3>
+            <p>
+                Review system activity, access records, and security
+                information through dashboards.
+            </p>
+        </article>
+    </div>
+</section>
+
+<section class="about-section">
+    <h2>About SecureVault</h2>
+
+    <p>
+        SecureVault is an academic project that combines web technologies,
+        database management, security mechanisms, and blockchain integration
+        to demonstrate a structured approach to digital asset protection.
+    </p>
+
+    <p>
+        Blockchain operations depend on the configured blockchain network.
+        Local or simulated operations should not be mistaken for transactions
+        on a live public blockchain.
+    </p>
+</section>
+{% endblock %}
