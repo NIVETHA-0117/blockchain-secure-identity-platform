@@ -1,0 +1,281 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Monitoring | SecureVault{% endblock %}
+
+{% block page_heading %}Security Monitoring{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+
+    <div>
+        <span class="hero-badge">AEGIS-X SECURITY INTELLIGENCE</span>
+
+        <h1>Security Monitoring Center</h1>
+
+        <p>
+            Monitor system activity, review suspicious events and
+            identify potential security threats.
+        </p>
+    </div>
+
+    <span class="status-badge status-success">
+        Monitoring Dashboard
+    </span>
+
+</section>
+
+
+<!-- SECURITY STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon">◈</div>
+        <div>
+            <span>Total Events</span>
+            <h2>{{ monitoring.get('total_events', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">!</div>
+        <div>
+            <span>Critical Events</span>
+            <h2>{{ monitoring.get('critical_events', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">⚠</div>
+        <div>
+            <span>High Risk Events</span>
+            <h2>{{ monitoring.get('high_events', 0) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">◎</div>
+        <div>
+            <span>Medium Risk Events</span>
+            <h2>{{ monitoring.get('medium_events', 0) }}</h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- EVENT SEVERITY -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <h2>Security Event Classification</h2>
+
+        <p>
+            Events are categorized according to their recorded severity.
+        </p>
+    </div>
+
+    <div class="quick-actions">
+
+        <div class="quick-action-card">
+            <span class="status-badge status-danger">
+                CRITICAL
+            </span>
+
+            <h3>Critical Events</h3>
+
+            <p>
+                Events requiring immediate security investigation.
+            </p>
+
+            <h2>
+                {{ monitoring.get('critical_events', 0) }}
+            </h2>
+        </div>
+
+        <div class="quick-action-card">
+            <span class="status-badge status-warning">
+                HIGH
+            </span>
+
+            <h3>High Risk Events</h3>
+
+            <p>
+                Events requiring priority investigation.
+            </p>
+
+            <h2>
+                {{ monitoring.get('high_events', 0) }}
+            </h2>
+        </div>
+
+        <div class="quick-action-card">
+            <span class="status-badge">
+                MEDIUM
+            </span>
+
+            <h3>Medium Risk Events</h3>
+
+            <p>
+                Events requiring further observation.
+            </p>
+
+            <h2>
+                {{ monitoring.get('medium_events', 0) }}
+            </h2>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SECURITY EVENTS TABLE -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading section-heading-row">
+
+        <div>
+            <h2>Recent Security Events</h2>
+
+            <p>
+                Latest events recorded by SecureVault.
+            </p>
+        </div>
+
+        <span class="status-badge">
+            Latest 100 Events
+        </span>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+
+                <tr>
+                    <th>Event ID</th>
+                    <th>Event Type</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for event in events %}
+
+                <tr>
+
+                    <td>
+                        #{{ event.id }}
+                    </td>
+
+                    <td>
+                        {{ event.event_type }}
+                    </td>
+
+                    <td>
+
+                        {% if event.severity|lower == 'critical' %}
+
+                            <span class="status-badge status-danger">
+                                Critical
+                            </span>
+
+                        {% elif event.severity|lower == 'high' %}
+
+                            <span class="status-badge status-warning">
+                                High
+                            </span>
+
+                        {% elif event.severity|lower == 'medium' %}
+
+                            <span class="status-badge">
+                                Medium
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-badge">
+                                {{ event.severity }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ event.description }}
+                    </td>
+
+                    <td>
+                        {{ event.status }}
+                    </td>
+
+                    <td>
+                        {{ event.created_at }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="6" class="empty-state">
+
+                        <h3>No Security Events</h3>
+
+                        <p>
+                            No security events have been recorded yet.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- AEGIS-X INFORMATION -->
+
+<section class="security-banner">
+
+    <div>
+
+        <h3>AEGIS-X Intelligent Risk Assessment</h3>
+
+        <p>
+            AEGIS-X is an experimental explainable risk assessment
+            module that classifies potentially suspicious activities.
+            Its classifications are indicators for investigation,
+            not proof of malicious behavior.
+        </p>
+
+    </div>
+
+    <span class="status-badge">
+        Experimental Research
+    </span>
+
+</section>
+
+{% endblock %}
