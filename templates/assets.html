@@ -27,7 +27,7 @@
     <div class="auth-card asset-upload-card">
 
         <form method="POST"
-              action="{{ url_for('assets.upload_asset') }}"
+              action="{{ url_for('assets.upload') }}"
               enctype="multipart/form-data">
 
             <input type="hidden"
@@ -120,9 +120,7 @@
 
                     <td>#{{ asset.id }}</td>
 
-                    <td>
-                        {{ asset.original_filename }}
-                    </td>
+                    <td>{{ asset.original_filename }}</td>
 
                     <td>
                         {{ "%.2f"|format(asset.file_size / 1024) }} KB
@@ -134,21 +132,19 @@
                         </span>
                     </td>
 
-                    <td>
-                        {{ asset.created_at }}
-                    </td>
+                    <td>{{ asset.created_at }}</td>
 
                     <td>
 
                         <div class="table-actions">
 
-                            <a href="{{ url_for('assets.download_asset', asset_id=asset.id) }}"
+                            <a href="{{ url_for('assets.download', asset_id=asset.id) }}"
                                class="text-link">
                                 Download
                             </a>
 
                             <form method="POST"
-                                  action="{{ url_for('assets.delete_asset', asset_id=asset.id) }}"
+                                  action="{{ url_for('assets.delete', asset_id=asset.id) }}"
                                   onsubmit="return confirm('Are you sure you want to delete this asset?');">
 
                                 <input type="hidden"
